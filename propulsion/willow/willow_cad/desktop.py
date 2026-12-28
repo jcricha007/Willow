@@ -58,12 +58,13 @@ def _scrollable(widget, parent, row):
 
 
 class FixtureEditor:
-    def __init__(self, root, state, *, hosted=False):
+    def __init__(self, root, state, *, hosted=False, project_action=None):
         self.root, self.state = root, state
         from .hardware import Library
         self.library = Library()
         self.saved_library = self.library.payload
         self.hosted = hosted
+        self.project_action = project_action
         self.suite_revision = state.fixture.revision
         if not hosted:
             root.title("WILLOW | Parametric EDF")
@@ -153,6 +154,10 @@ class FixtureEditor:
         menu.add_command(label="Propulsion stack and ducts…", command=self.open_stack)
         menu.add_command(label="ANVIL and WHISPER component…", command=self.open_transfer)
         menu.add_command(label="WHISPER internal passage…", command=self.open_passage)
+        menu.add_separator()
+        if not self.hosted:
+            menu.add_command(label="Open workspace…", command=self.open_workspace)
+        menu.add_command(label="Export workspace copy…", command=self.export_workspace)
         self.file_button.pack(side="left", padx=(6, 10))
         from .hardware_ui import Hardware
         ttk.Button(top, text="Hardware", width=0, style="Band.TButton",
@@ -564,7 +569,7 @@ class FixtureEditor:
             self.message.set(str(exc))
 
     def can_discard(self):
-        warning = ("Unsaved library changes. Use Hardware > Save library or save the SKYFALL project. Discard edits?"
+        warning = ("Unsaved library changes. Save the library or export a workspace copy first. Discard edits?"
                    if self.library.payload != self.saved_library else "Discard the unsaved changes?")
         return not self.dirty() or messagebox.askyesno("Discard edits?", warning,
                                                       parent=self.root, default="no")
@@ -623,6 +628,42 @@ class FixtureEditor:
             from .mass_ui import open_mass
             open_mass(self)
 
+    def open_workspace(self):
+        from .workspace import Workspace
+        path = filedialog.askopenfilename(parent=self.root, filetypes=(
+            ("WILLOW workspace", "*.willow"), ("Saved SKYFALL suite", "*.skyfall")))
+        if not path or not self.can_discard():
+            return
+        try:
+            from .legacy import import_suite
+            workspace = import_suite(path) if Path(path).suffix.lower() == ".skyfall" else Workspace.read(path)
+            replacement = EditorState(workspace.design)
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.message.set(str(exc))
+            return
+        self._invalidate()
+        self.state = replacement
+        self.library = workspace.library
+        self.saved_library = self.library.payload
+        self.group = HOUSING
+        self.isolate.set(False)
+        self.show_fields()
+        self.fit_view()
+        self.message.set("Workspace loaded. Export a new workspace copy to keep the library and EDF together.")
+
+    def export_workspace(self):
+        from .workspace import Workspace
+        if not self.apply():
+            return
+        path = filedialog.asksaveasfilename(parent=self.root, defaultextension=".willow",
+            initialfile=self.state.fixture.file_stem()+".willow", title="Export a new workspace copy")
+        if path:
+            try:
+                Workspace(self.state.fixture, self.library).save(Path(path))
+                self.message.set(f"Exported {Path(path).name}. The active save destination is unchanged.")
+            except (OSError, ValueError, RuntimeError) as exc:
+                self.message.set(str(exc))
+
     def open(self):
         path = filedialog.askopenfilename(parent=self.root, filetypes=(("WILLOW project", "*.json"),))
         if path and self.can_discard():
@@ -640,7 +681,11 @@ class FixtureEditor:
         if not self.apply():
             return
         if self.hosted and not as_new:
-            self._skyfall_project_action("save")
+            callback = self.project_action or getattr(self, "_skyfall_project_action", None)
+            if callback is None:
+                self.message.set("The host is unavailable. Export a workspace copy.")
+            else:
+                callback("save")
             return
         path = self.state.path
         if as_new or path is None:
@@ -801,12 +846,18 @@ class FixtureEditor:
 
 
 def run(path=None):
-    state = EditorState()
-    if path is not None:
-        state.open(path)
+    from .workspace import Workspace
+    from .editor_state import read_project
+    workspace = Workspace.read(path) if path and path.suffix.lower() == ".willow" else None
+    state = EditorState(workspace.design if workspace else read_project(path) if path else None)
+    if path and not workspace:
+        state.path, state.saved_revision = path, state.fixture.revision
     try:
         root = tk.Tk()
     except tk.TclError as exc:
         raise RuntimeError("The WILLOW editor requires a desktop display.") from exc
-    FixtureEditor(root, state)
+    app = FixtureEditor(root, state)
+    if workspace:
+        app.library, app.saved_library = workspace.library, workspace.library.payload
+        app.message.set("Workspace loaded. Export a new workspace copy to keep the library and EDF together.")
     root.mainloop()

@@ -1,4 +1,4 @@
-# Same CadQuery baseline as the Oxcart PROMETHEUS CAD extra.
 cadquery==2.8.0
+numba>=0.61
 pywin32>=306; sys_platform == 'win32'
 casadi<3.8; sys_platform == 'win32'

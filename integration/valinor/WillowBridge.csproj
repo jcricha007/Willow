@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>0.1.0</Version>
+    <HostSource>$(ValinorRoot)/src</HostSource>
+    <Projects>$(HostSource)/Valinor.Projects</Projects>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Projects)/ChunkStore.cs;$(Projects)/Portable.cs;$(Projects)/ProjectState.cs;$(Projects)/Sqlite.cs;$(HostSource)/Valinor.Desktop/LocalInterpreter.cs"
+             Link="Host/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="CheckSources" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(ValinorRoot)' == '' Or !Exists('$(Projects)/Portable.cs')"
+           Text="Provide the absolute path of the VALINOR development checkout with -p:ValinorRoot." />
+  </Target>
+</Project>

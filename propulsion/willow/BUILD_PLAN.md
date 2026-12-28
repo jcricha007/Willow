@@ -2,7 +2,7 @@
 
 Reviewed 17 December 2026 against Project-Oxcart main `30c4dfee`. The
 [original brief](https://github.com/Project-Oxcart/Project-Oxcart/blob/098f664785498a696b8a6bf2357b8c476f915033/software/skyfall/docs/WILLOW_PROJECT_BRIEF.md)
-sets the acceptance criteria. The [installation guide](../../software/skyfall/docs/WILLOW_PROJECT_BRIEF.md)
+sets the acceptance criteria. The [installation guide](../../docs/legacy/WILLOW_PROJECT_BRIEF.md)
 describes the hosted workflow. The follow-up changes add verified STEP
 transfers, saved supplier studies and static CAD interference reports for
 supplier substitutions and HELIX installations.

@@ -98,4 +98,5 @@ class BenchTest(unittest.TestCase):
                 self.assertEqual(rows, view.table.get_children())
             self.assertIn("Different airspeeds",view.details.get("1.0","end"))
         finally:
+            root.update_idletasks()
             root.destroy()

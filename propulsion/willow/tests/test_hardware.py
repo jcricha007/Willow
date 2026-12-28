@@ -147,4 +147,5 @@ class HardwareTests(unittest.TestCase):
             editor.undo()
             self.assertEqual(editor.state.fixture, sample())
         finally:
+            root.update_idletasks()
             root.destroy()
