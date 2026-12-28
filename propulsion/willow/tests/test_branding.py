@@ -28,6 +28,7 @@ class BrandingTests(unittest.TestCase):
         except tk.TclError as exc:
             self.skipTest(str(exc))
         self.addCleanup(root.destroy)
+        self.addCleanup(root.update_idletasks)
         return root
 
     def test_missing_logo_keeps_text_available(self):

@@ -124,6 +124,7 @@ class NativeUI(unittest.TestCase):
         except tk.TclError:
             self.skipTest("Desktop display unavailable")
         self.addCleanup(root.destroy)
+        self.addCleanup(root.update_idletasks)
         root.withdraw()
         editor = FixtureEditor(root, EditorState())
         here = get_ident()

@@ -213,7 +213,7 @@ the supplier file, rotation in service and the aircraft installation.
 
 Select the supplier STEP and choose **Save study** to store the transform,
 slot, supplier identity and exact EDF revision under a new name. Save the
-SKYFALL project or standalone library to retain the study across sessions.
+workspace copy or standalone library to retain the study across sessions.
 Select the study and choose **Preview swap** to reproduce the saved geometry.
 If the active design has changed, the dialog flags the difference. Preview
 uses the pinned revision and leaves the active design unchanged. To revise a
@@ -221,7 +221,7 @@ study, select its original STEP, edit the pose and save under a new name.
 Remove dependent studies before removing a supplier STEP. A library with
 studies uses version 2. Existing version 1 libraries remain readable.
 
-SKYFALL includes the library and STEP bytes in the project. Use **Save library**
+A workspace copy includes the library and STEP bytes. Use **Save library**
 and **Import library** to share a standalone `.willowlib` file. A standalone
 design JSON contains only the EDF parameters. Imported files are copied, so
 moving the original STEP does not break the study. Duplicate names cannot
@@ -265,7 +265,7 @@ entered ratings and measurements only.
 
 Each run stores its samples, test conditions, original CSV SHA-256, EDF
 revision and component ratings with the hardware library. Later edits leave
-the recorded run intact. Save the SKYFALL project or use **Hardware** and
+the recorded run intact. Export a workspace copy or use **Hardware** and
 **Save library** in standalone mode. No performance curves ship with the
 presets and no solver inputs are changed by the comparison.
 
@@ -295,10 +295,9 @@ These empirical estimates do not predict an untested geometry or qualify hardwar
 
 ## Edit the assembly
 
-Choose **WILLOW** in the native SKYFALL host. Save includes the editable EDF
-in the shared project. In HELIX, choose **Design State → Propulsion → Use project EDF**
-to pin the current design. A separate JSON copy is optional under **File → Export JSON**.
-The standalone editor is also available with the commands below. Select a component in the model tree or click
+Run the [standalone editor](../../README.md). Use **Save as** to write a design
+JSON for **Open WILLOW EDF JSON** in HELIX. Export a workspace copy to include
+the hardware library in the same file. Select a component in the model tree or click
 a part in the viewport. The inspector shows its design values beside the
 Powerfun reference. Enter a number or finish typing to regenerate the affected
 solids. Invalid combinations leave the last valid assembly on screen and
@@ -350,25 +349,18 @@ Use Python 3.12 and Tk from `propulsion/willow`.
 ```text
 python -m pip install -r requirements-cad.txt
 python -m willow_cad edit
-python -m unittest discover -s tests -v
+python -m pip install pytest
+python -m pytest tests -v
 ```
 
-Select **WILLOW** on SKYFALL Home or the ribbon to open the editor inside
-the workspace. Switching applications keeps the editor and its drafts open.
-**Save** writes the shared `.skyfall` project. Use **File > Export JSON**
-for a standalone copy.
-
-If OpenGL fails during startup, set `WILLOW_RENDERER=software` before
-launching SKYFALL. This optional display mode uses Numba in the WILLOW
+Set `WILLOW_RENDERER=software` for a CPU viewport. This is the staged VALINOR default.
+This display mode uses Numba in the WILLOW
 runtime to draw the same triangles on the CPU with flat shading. Camera,
 picking, isolation, sections and exploded views use the same part positions.
 It does not change CAD or export geometry. Set `WILLOW_RENDERER=opengl`
 to use the standard VTK display.
 
-WILLOW uses CadQuery 2.8.0. The native SKYFALL host runs the same editor in
-the suite's configured HELIX CAD runtime. A source checkout can also select
-a WILLOW interpreter through `SKYFALL_WILLOW_PYTHON`. Standalone projects are
-WILLOW JSON files and the editor exports a named STEP assembly in millimeters.
+WILLOW uses CadQuery 2.8.0. The editor exports a named STEP assembly in millimeters.
 
 To check a variant, change **Impeller → Blade count** to 10, then change
 **Housing & inlet → Housing length** to 83.125 mm. Save, reopen and export STEP.
@@ -455,8 +447,8 @@ python -m willow_cad solidworks path/to/parent --file path/to/design.json
 
 New projects use schema 4 for the original 26 controls and schema 5 for
 41 controls when detailed profiles change. Both support optional equipment,
-ducts and mass assignments. Upgrade SKYFALL before opening extended records
-in HELIX. Each file pins the source reference and geometry revision.
+ducts and mass assignments. Use a HELIX build with the matching WILLOW reader
+for extended records. Each file pins the source reference and geometry revision.
 Dimensions use integer micrometers,
 angles use integer millidegrees and counts are integers. The geometry key
 covers every driver. Changing the project name changes its document revision.
@@ -476,4 +468,4 @@ python -m willow_cad export path/to/design.json path/to/assembly.step
 `sample` and `inspect` run without CadQuery. Export stages the finished file
 in the destination directory. CLI export requires a new destination. The
 desktop supports confirmed replacement. Named variants use their design name in STEP,
-and the eight base component names stay stable across edits. [WILLOW project brief](../../software/skyfall/docs/WILLOW_PROJECT_BRIEF.md)
+and the eight base component names stay stable across edits. [Original suite brief](../../docs/legacy/WILLOW_PROJECT_BRIEF.md)
